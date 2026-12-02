@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="邱铨涛的项目作品集：AI Agent、AI 产品原型、数据可视化、嵌入式与物联网项目。"
+    />
+    <title>邱铨涛 | AI Application · Agent · IoT</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="返回首页">
+        <span class="brand-mark">Q</span>
+        <span class="brand-text">邱铨涛<small>Portfolio / 2027</small></span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#projects">项目</a>
+        <a href="#about">关于</a>
+        <a href="#contact">联系</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">AI APPLICATION / AGENT / IOT</p>
+          <h1 id="hero-title">把复杂任务做成<br /><span>可验证的产品。</span></h1>
+          <p class="hero-intro">
+            物联网应用技术专业2027届学生，关注 AI 应用、Agent 产品和人机协作。
+            做过设备控制 Agent、AI 产品方案工作台和交互式数据可视化，
+            也具备 STM32、Zigbee 与 Linux 驱动基础。
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#projects">查看项目</a>
+            <a class="button secondary" href="./assets/resume-ai.pdf" download>下载简历</a>
+          </div>
+          <div class="quick-facts" aria-label="个人信息">
+            <span>深圳</span>
+            <span>2026.12 起可实习</span>
+            <span>6 个月以上</span>
+          </div>
+        </div>
+
+        <aside class="profile-card" aria-label="个人简介">
+          <div class="status-line">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>OPEN TO AI APPLICATION INTERNSHIP</span>
+          </div>
+          <img class="profile-photo" src="./assets/profile.jpg" alt="邱铨涛个人照片" />
+          <div class="profile-foot">
+            <div>
+              <strong>邱铨涛</strong>
+              <span>江西职业技术大学</span>
+            </div>
+            <span class="profile-year">2027届</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="projects-section" id="projects" aria-labelledby="projects-title">
+        <div class="section-heading">
+          <span class="section-index">01</span>
+          <div>
+            <p class="eyebrow">SELECTED WORK</p>
+            <h2 id="projects-title">项目</h2>
+          </div>
+          <p class="section-note">
+            点击任意项目查看完整方案、个人职责、关键问题和可交互演示；每个详情页都有独立链接。
+          </p>
+        </div>
+        <div class="project-grid" id="project-grid"></div>
+      </section>
+
+      <section class="about-section" id="about" aria-labelledby="about-title">
+        <div class="section-heading">
+          <span class="section-index">02</span>
+          <div>
+            <p class="eyebrow">HOW I WORK</p>
+            <h2 id="about-title">关于我</h2>
+          </div>
+        </div>
+        <div class="about-grid">
+          <article class="about-item">
+            <span class="about-number">01</span>
+            <h3>先跑通，再加深</h3>
+            <p>从最小可运行链路开始，先确认硬件、接口和现象，再补协议、稳定性和边界情况。</p>
+          </article>
+          <article class="about-item">
+            <span class="about-number">02</span>
+            <h3>用证据说话</h3>
+            <p>保留代码、接线、日志和问题定位记录。没有实测过的数据不写成结果。</p>
+          </article>
+          <article class="about-item">
+            <span class="about-number">03</span>
+            <h3>把工具用成能力</h3>
+            <p>用 AI 工具加速需求拆解、原型和调试，但最终要能解释代码为什么这样写。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="contact-section" id="contact" aria-labelledby="contact-title">
+        <div>
+          <p class="eyebrow">NEXT STEP</p>
+          <h2 id="contact-title">一起把复杂流程做成真正可用的产品。</h2>
+          <p class="contact-copy">
+            如果岗位涉及 AI 应用、AI 产品、Agent 工作流、自动化或物联网终端，欢迎联系我。
+          </p>
+        </div>
+        <div class="contact-actions">
+          <a class="contact-link" href="mailto:2458921252@qq.com">2458921252@qq.com</a>
+          <a class="contact-link" href="https://github.com/qiutaotao666" target="_blank" rel="noreferrer">GitHub / qiutaotao666</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>邱铨涛 / Portfolio</span>
+      <span>Last updated: 2026.12</span>
+    </footer>
+
+    <dialog class="project-dialog" id="project-dialog">
+      <button class="dialog-close" id="dialog-close" type="button" aria-label="关闭项目详情">关闭</button>
+      <div id="dialog-content"></div>
+    </dialog>
+  </body>
+</html>

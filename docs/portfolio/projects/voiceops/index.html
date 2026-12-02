@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="VoiceOps Agent：面向物联网设备的语音控制与诊断助手" />
+    <title>VoiceOps Agent | Embedded AI Agent</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./">
+        <span class="brand-mark">VO</span>
+        <span class="brand-copy">
+          <strong>VoiceOps Agent</strong>
+          <small>Embedded / AI tool-use demo</small>
+        </span>
+      </a>
+      <div class="topbar-status">
+        <span class="online-dot"></span>
+        <span>DEVICE SIMULATOR ONLINE</span>
+        <span class="status-divider"></span>
+        <span>LOCAL TOOL AGENT</span>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">AI AGENT / IOT CONTROL</p>
+          <h1>让设备听懂<br /><span>你的下一句指令。</span></h1>
+          <p class="intro-copy">
+            用文字或语音控制模拟设备。Agent 会拆解意图、选择工具、
+            执行操作，并把每一步执行轨迹展示出来。
+          </p>
+        </div>
+        <div class="intro-facts">
+          <span>Voice / Text</span>
+          <span>Tool calling</span>
+          <span>Diagnostics</span>
+          <span>SQLite-ready</span>
+        </div>
+      </section>
+
+      <section class="simulator-section" aria-labelledby="simulator-title">
+        <div class="simulator-header">
+          <div>
+            <p class="eyebrow">SIMULATION MODE</p>
+            <h2 id="simulator-title">虚拟实验台</h2>
+          </div>
+          <div class="simulator-actions">
+            <button id="auto-wire-button" class="sim-action primary-sim" type="button">自动接线</button>
+            <button id="clear-wire-button" class="sim-action" type="button">清空接线</button>
+          </div>
+        </div>
+
+        <div class="simulator-stage" id="simulator-stage">
+          <svg id="wire-layer" class="wire-layer" aria-hidden="true"></svg>
+
+          <div class="sim-board">
+            <div class="board-topline">
+              <span>STM32F103VETx</span>
+              <span>SIMULATED BOARD</span>
+            </div>
+            <div class="board-chip">
+              <span>STM32</span>
+              <small>F103VETx</small>
+            </div>
+            <div class="board-pins">
+              <button class="board-pin" type="button" data-pin="3V3"><span></span>3V3</button>
+              <button class="board-pin" type="button" data-pin="GND"><span></span>GND</button>
+              <button class="board-pin" type="button" data-pin="PA0"><span></span>PA0</button>
+              <button class="board-pin" type="button" data-pin="PA1"><span></span>PA1</button>
+              <button class="board-pin" type="button" data-pin="PB8"><span></span>PB8</button>
+              <button class="board-pin" type="button" data-pin="PE6"><span></span>PE6</button>
+            </div>
+            <div class="board-label">电源 / 外设引脚</div>
+          </div>
+
+          <div class="module-column">
+            <article class="module-card temperature-module">
+              <div class="module-top">
+                <div>
+                  <strong>温度传感器</strong>
+                  <small>型号待识别</small>
+                </div>
+                <span class="module-state" id="temp-connection">未接线</span>
+              </div>
+              <div class="module-ports">
+                <button class="module-port" type="button" data-port="temp-vcc">VCC</button>
+                <button class="module-port" type="button" data-port="temp-gnd">GND</button>
+                <button class="module-port" type="button" data-port="temp-out">OUT</button>
+              </div>
+              <div class="module-value">26.4 <small>℃</small></div>
+            </article>
+
+            <article class="module-card light-module">
+              <div class="module-top">
+                <div>
+                  <strong>光照传感器</strong>
+                  <small>型号待识别</small>
+                </div>
+                <span class="module-state" id="light-connection">未接线</span>
+              </div>
+              <div class="module-ports">
+                <button class="module-port" type="button" data-port="light-vcc">VCC</button>
+                <button class="module-port" type="button" data-port="light-gnd">GND</button>
+                <button class="module-port" type="button" data-port="light-out">OUT</button>
+              </div>
+              <div class="module-value">418 <small>lux</small></div>
+            </article>
+
+            <article class="module-card led-module">
+              <div class="module-top">
+                <div>
+                  <strong>可调 LED</strong>
+                  <small>PWM 输出</small>
+                </div>
+                <span class="module-state" id="led-connection">未接线</span>
+              </div>
+              <div class="led-visual" id="virtual-led">
+                <span class="led-halo"></span>
+                <span class="led-core"></span>
+                <span class="led-readout" id="virtual-led-readout">OFF</span>
+              </div>
+              <div class="module-ports">
+                <button class="module-port" type="button" data-port="led-plus">+</button>
+                <button class="module-port" type="button" data-port="led-gnd">-</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="wiring-status" id="wiring-status" role="status" aria-live="polite">
+          点击引脚，再点击模块端口完成接线；也可以直接点“自动接线”。
+        </div>
+      </section>
+
+      <section class="workbench" aria-label="VoiceOps Agent 工作台">
+        <article class="panel device-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-kicker">01 / DEVICE</p>
+              <h2>设备状态</h2>
+            </div>
+            <span class="connection-badge"><span></span>在线</span>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric">
+              <span>温度</span>
+              <strong id="temperature-value">26.4<small>℃</small></strong>
+            </div>
+            <div class="metric">
+              <span>亮度</span>
+              <strong id="light-value">418<small>lux</small></strong>
+            </div>
+            <div class="metric">
+              <span>电压</span>
+              <strong id="voltage-value">3.3<small>V</small></strong>
+            </div>
+            <div class="metric">
+              <span>运行时间</span>
+              <strong id="uptime-value">14321<small>s</small></strong>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-row">
+              <span>LED 输出</span>
+              <strong id="led-value" class="state-off">关闭</strong>
+            </div>
+            <div class="control-row">
+              <span>PWM 占空比</span>
+              <strong id="pwm-value">35%</strong>
+            </div>
+            <div class="pwm-track" aria-hidden="true">
+              <span id="pwm-bar"></span>
+            </div>
+          </div>
+
+          <div class="serial-block">
+            <div class="subheading">
+              <span>串口日志</span>
+              <span>UART1 / 115200</span>
+            </div>
+            <pre id="serial-log" aria-live="polite">[INFO] UART1 115200 8N1
+[INFO] heartbeat ok
+[WARN] I2C bus retry 1
+[INFO] sensor task running</pre>
+          </div>
+        </article>
+
+        <article class="panel console-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-kicker">02 / COMMAND</p>
+              <h2>给设备下指令</h2>
+            </div>
+            <span class="engine-badge" id="engine-badge">LOCAL DEMO</span>
+          </div>
+
+          <div class="chat" id="chat" aria-live="polite">
+            <div class="message agent-message">
+              <span class="message-label">AGENT</span>
+              <p>你好，我是 VoiceOps Agent。试着让我读取温度、打开 LED，或者检查串口日志。</p>
+            </div>
+          </div>
+
+          <div class="suggestions">
+            <button class="suggestion" type="button" data-command="读取温度，并把风扇调到 60%">读取温度并调速</button>
+            <button class="suggestion" type="button" data-command="检查串口日志和 I2C 状态">检查串口和 I2C</button>
+            <button class="suggestion" type="button" data-command="打开 LED，再读取当前亮度">打开 LED 并测光</button>
+            <button class="suggestion" type="button" data-command="把灯调亮">把灯调亮</button>
+          </div>
+
+          <form class="command-form" id="command-form">
+            <label class="sr-only" for="command-input">输入设备指令</label>
+            <input
+              id="command-input"
+              name="command"
+              type="text"
+              maxlength="300"
+              placeholder="例如：读取温度，并检查串口异常"
+              autocomplete="off"
+            />
+            <button class="mic-button" id="mic-button" type="button" aria-label="使用语音输入">语音</button>
+            <button class="send-button" id="send-button" type="submit">执行</button>
+          </form>
+          <p class="voice-note" id="voice-note">支持浏览器语音输入；没有麦克风可以直接用文字。</p>
+        </article>
+
+        <aside class="panel trace-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-kicker">03 / AGENT TRACE</p>
+              <h2>执行轨迹</h2>
+            </div>
+          </div>
+          <div class="trace-list" id="trace-list">
+            <div class="trace-empty">等待指令...</div>
+          </div>
+          <div class="trace-foot">
+            <span>planner</span>
+            <span>tool registry</span>
+            <span>fallback ready</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="architecture">
+        <div class="architecture-heading">
+          <p class="eyebrow">UNDER THE HOOD</p>
+          <h2>从一句话到设备动作</h2>
+        </div>
+        <div class="architecture-flow">
+          <span>语音/文字</span><b>→</b><span>意图规划</span><b>→</b><span>工具调用</span><b>→</b><span>设备状态</span><b>→</b><span>结果回传</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>VoiceOps Agent / 2026</span>
+      <span>Static demo works without backend. Full mode: <code>py server.py</code></span>
+    </footer>
+  </body>
+</html>
