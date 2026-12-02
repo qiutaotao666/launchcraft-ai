@@ -117,8 +117,8 @@ main {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 410px;
-  gap: 64px;
+  grid-template-columns: minmax(0, 1fr) 470px;
+  gap: 60px;
   align-items: center;
   min-height: 640px;
   padding: 88px 0 82px;
@@ -244,10 +244,10 @@ h1 span {
 
 .profile-main {
   display: grid;
-  grid-template-columns: 148px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 174px minmax(0, 1fr);
+  gap: 24px;
   align-items: center;
-  padding: 22px;
+  padding: 24px;
 }
 
 .profile-photo-wrap {
@@ -274,7 +274,7 @@ h1 span {
 
 .profile-copy h2 {
   margin: 0 0 8px;
-  font-size: 2rem;
+  font-size: 2.25rem;
   line-height: 1.1;
 }
 
@@ -296,7 +296,7 @@ h1 span {
   border-radius: 999px;
   background: rgba(245, 245, 247, 0.9);
   color: #3a3a3c;
-  font-size: 0.7rem;
+  font-size: 0.73rem;
   font-weight: 600;
 }
 
@@ -907,7 +907,7 @@ h1 span {
   }
 
   .profile-card {
-    max-width: 540px;
+    max-width: 620px;
   }
 
   .section-heading {
@@ -956,13 +956,13 @@ h1 span {
   }
 
   .profile-main {
-    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-columns: 126px minmax(0, 1fr);
     gap: 14px;
     padding: 16px;
   }
 
   .profile-photo-wrap {
-    width: 112px;
+    width: 126px;
   }
 
   .profile-copy h2 {

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="ShelfPilot AI 商品上架工作台：把商品资料整理成标题、卖点、详情、关键词和可导出数据包。"
+    />
+    <title>ShelfPilot | AI 商品上架工作台</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../../index.html#project=listingpilot" aria-label="返回作品集">
+        <span class="brand-mark">SP</span>
+        <span>
+          <strong>ShelfPilot</strong>
+          <small>AI listing operations</small>
+        </span>
+      </a>
+      <div class="topbar-meta">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>LOCAL RULE ENGINE</span>
+        <span class="meta-divider"></span>
+        <span>LLM READY</span>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="brief-panel" aria-labelledby="brief-title">
+        <div class="section-label">01 / PRODUCT BRIEF</div>
+        <h1 id="brief-title">把商品资料整理成一份可上架内容包。</h1>
+        <p class="lede">
+          输入商品、平台和核心卖点，生成标题、五点卖点、详情文案、搜索关键词、
+          FAQ 与图片提示词，并导出 JSON 或 CSV。
+        </p>
+
+        <form id="listing-form" class="listing-form">
+          <label class="field">
+            <span>商品名称</span>
+            <input id="product" value="便携榨汁杯" maxlength="60" autocomplete="off" />
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span>商品类目</span>
+              <input id="category" value="小家电" maxlength="30" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>目标平台</span>
+              <select id="platform">
+                <option value="淘宝">淘宝</option>
+                <option value="京东">京东</option>
+                <option value="抖音商城">抖音商城</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>目标用户</span>
+            <input id="audience" value="通勤上班族" maxlength="40" autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span>核心卖点，一行一个</span>
+            <textarea id="selling-points" rows="5">一键鲜榨，30 秒出汁
+Type-C 充电，满电可用 12 次
+350ml 随行杯，可拆洗
+食品级杯体，轻巧便携</textarea>
+          </label>
+
+          <label class="field">
+            <span>表达语气</span>
+            <select id="tone">
+              <option value="professional">清晰专业</option>
+              <option value="friendly">轻松友好</option>
+              <option value="concise">极简直给</option>
+            </select>
+          </label>
+
+          <button id="generate" class="primary-button" type="submit">
+            <span>生成商品上架包</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p id="message" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="brief-note">
+          <strong>当前演示</strong>
+          <p>
+            使用浏览器本地规则生成，保证链接离线可操作。生产环境可将同一输入结构接入
+            LLM，并增加敏感词、平台规范和人工审核。
+          </p>
+        </div>
+      </section>
+
+      <section class="workspace-panel" aria-labelledby="result-title">
+        <div class="workspace-head">
+          <div>
+            <div class="section-label">02 / LISTING PACKAGE</div>
+            <h2 id="result-title">上架内容包</h2>
+          </div>
+          <div class="workspace-actions">
+            <button id="copy-json" class="ghost-button" type="button">复制 JSON</button>
+            <button id="download-csv" class="ghost-button" type="button">下载 CSV</button>
+          </div>
+        </div>
+
+        <div class="result-summary">
+          <div>
+            <span>输出字段</span>
+            <strong>6</strong>
+          </div>
+          <div>
+            <span>导出格式</span>
+            <strong>JSON / CSV</strong>
+          </div>
+          <div>
+            <span>生成方式</span>
+            <strong id="engine-label">本地规则</strong>
+          </div>
+        </div>
+
+        <section class="output-block title-block">
+          <div class="block-head">
+            <h3>商品标题</h3>
+            <span id="title-count">0 / 60</span>
+          </div>
+          <p id="out-title" class="listing-title"></p>
+        </section>
+
+        <div class="output-columns">
+          <section class="output-block">
+            <div class="block-head">
+              <h3>五点卖点</h3>
+              <span>平台首屏信息</span>
+            </div>
+            <ol id="out-points" class="point-list"></ol>
+          </section>
+
+          <section class="output-block">
+            <div class="block-head">
+              <h3>搜索关键词</h3>
+              <span>用于标题与后台词</span>
+            </div>
+            <div id="out-keywords" class="keyword-list"></div>
+          </section>
+        </div>
+
+        <section class="output-block">
+          <div class="block-head">
+            <h3>详情页描述</h3>
+            <span>商品价值与使用场景</span>
+          </div>
+          <p id="out-detail" class="detail-copy"></p>
+        </section>
+
+        <section class="output-block">
+          <div class="block-head">
+            <h3>常见问题</h3>
+            <span>减少重复咨询</span>
+          </div>
+          <div id="out-faq" class="faq-list"></div>
+        </section>
+
+        <section class="output-block">
+          <div class="block-head">
+            <h3>图片提示词</h3>
+            <span>用于主图或场景图</span>
+          </div>
+          <p id="out-image-prompt" class="image-prompt"></p>
+        </section>
+
+        <footer class="quality-bar">
+          <div>
+            <span>结构完整度</span>
+            <div class="quality-track" aria-hidden="true">
+              <span id="quality-fill"></span>
+            </div>
+          </div>
+          <strong id="quality-score">0 / 6</strong>
+        </footer>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
