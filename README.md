@@ -5,12 +5,15 @@
 这个项目不是把 AI 当成一个聊天窗口，而是把“想法 -> 结构化内容 -> 可展示页面 -> 可交付文件”串成一条完整链路。
 
 ![LaunchCraft preview](preview-static.png)
+![LaunchCraft 产品方案](preview-plan.png)
 
 ## 功能
 
 - 选题、受众、语气、主题四项输入
 - Python HTTP API 生成结构化页面内容
 - 前端实时预览标题、卖点、CTA 和 FAQ
+- 产品方案弹窗：目标用户、用户路径、验收标准和交付物
+- 支持复制产品方案、下载 Markdown、导出独立 HTML
 - 支持复制 API 返回 JSON
 - 支持下载独立 HTML 文件
 - 响应式布局，支持桌面和手机

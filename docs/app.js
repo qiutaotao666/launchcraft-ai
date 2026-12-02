@@ -9,8 +9,27 @@ const preview = document.querySelector("#preview");
 const jsonOutput = document.querySelector("#json-output");
 const copyButton = document.querySelector("#copy-button");
 const downloadButton = document.querySelector("#download-button");
+const planButton = document.querySelector("#plan-button");
+const previewCta = document.querySelector("#preview-cta");
+const planDialog = document.querySelector("#plan-dialog");
+const planCloseButton = document.querySelector("#plan-close");
+const planCopyButton = document.querySelector("#plan-copy");
+const planDownloadButton = document.querySelector("#plan-download");
 
 let currentContent = null;
+let currentPlan = null;
+
+const TONE_LABELS = {
+  professional: "克制专业",
+  friendly: "轻松友好",
+  bold: "有冲击力",
+};
+
+const THEME_LABELS = {
+  blue: "科技蓝",
+  orange: "暖橙",
+  mono: "极简黑白",
+};
 
 function setMessage(message, isError = false) {
   formMessage.textContent = message;
@@ -24,6 +43,111 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
+}
+
+function buildPlan(content) {
+  const contentUnits =
+    content.tags.length + content.features.length + content.faq.length + 2;
+
+  return {
+    positioning: `面向${content.audience}的${content.product}`,
+    summary: `帮助${content.audience}快速判断价值、理解页面结构，并完成明确的下一步行动。`,
+    tone: TONE_LABELS[content.tone] || "克制专业",
+    theme: THEME_LABELS[content.theme] || "科技蓝",
+    flow: [
+      "首屏快速理解产品定位与核心价值。",
+      "浏览三项能力说明与常见问题，建立基本信任。",
+      `点击“${content.cta}”进入下一步，并获得清晰反馈。`,
+    ],
+    checks: [
+      "标题、目标受众和核心价值能在首屏内被看懂。",
+      "主要操作具备明确反馈，不出现空点击或死链接。",
+      "桌面与移动端无横向溢出，关键内容不重叠。",
+    ],
+    deliverables: ["实时页面预览", "结构化 JSON", "独立 HTML", "产品方案 Markdown"],
+    status: `结构完整 · ${contentUnits} 个内容单元 · ${content.tags.length} 个卖点标签`,
+  };
+}
+
+function renderPlan(content) {
+  const plan = buildPlan(content);
+  currentPlan = plan;
+
+  document.querySelector("#plan-headline").textContent = plan.positioning;
+  document.querySelector("#plan-summary").textContent = plan.summary;
+  document.querySelector("#plan-status").textContent = plan.status;
+  document.querySelector("#plan-product").textContent = content.product;
+  document.querySelector("#plan-audience").textContent = content.audience;
+  document.querySelector("#plan-tone").textContent = plan.tone;
+  document.querySelector("#plan-theme").textContent = plan.theme;
+
+  document.querySelector("#plan-flow").replaceChildren(
+    ...plan.flow.map((item) => {
+      const line = document.createElement("li");
+      line.textContent = item;
+      return line;
+    })
+  );
+
+  document.querySelector("#plan-checks").replaceChildren(
+    ...plan.checks.map((item) => {
+      const line = document.createElement("li");
+      line.textContent = item;
+      return line;
+    })
+  );
+
+  document.querySelector("#plan-deliverables").replaceChildren(
+    ...plan.deliverables.map((item) => {
+      const chip = document.createElement("span");
+      chip.className = "plan-chip";
+      chip.textContent = item;
+      return chip;
+    })
+  );
+}
+
+function buildPlanMarkdown(content, plan = buildPlan(content)) {
+  const bullets = (items) => items.map((item) => `- ${item}`).join("\n");
+  return [
+    `# ${content.product} · 产品方案`,
+    "",
+    `## 产品定位`,
+    plan.positioning,
+    "",
+    `## 核心问题`,
+    plan.summary,
+    "",
+    `## 目标用户`,
+    content.audience,
+    "",
+    `## 表达策略`,
+    `- 语气：${plan.tone}`,
+    `- 视觉主题：${plan.theme}`,
+    `- 核心行动：${content.cta}`,
+    "",
+    `## 用户路径`,
+    bullets(plan.flow),
+    "",
+    `## 验收标准`,
+    bullets(plan.checks),
+    "",
+    `## 交付物`,
+    bullets(plan.deliverables),
+    "",
+    `## 结构状态`,
+    plan.status,
+    "",
+  ].join("\n");
+}
+
+function openPlan() {
+  if (!currentContent) return;
+  if (!planDialog.open) planDialog.showModal();
+}
+
+function closePlan() {
+  if (planDialog.open) planDialog.close();
 }
 
 function render(content) {
@@ -57,7 +181,7 @@ function render(content) {
     })
   );
 
-  document.querySelector("#preview-cta").textContent = content.cta;
+  previewCta.textContent = content.cta;
 
   const faq = document.querySelector("#preview-faq");
   faq.replaceChildren(
@@ -74,6 +198,7 @@ function render(content) {
   );
 
   jsonOutput.textContent = JSON.stringify(content, null, 2);
+  renderPlan(content);
 }
 
 async function generate() {
@@ -162,6 +287,7 @@ function localGenerate(payload) {
     ],
     prompt: `你是一名内容产品设计师。请把下面的产品想法变成一版可上线的中文落地页内容。\n产品：${product}\n目标受众：${audience}\n语气：${tone}\n输出 JSON，字段包括 eyebrow、headline、subheadline、tags、features（title/body）、cta、faq（question/answer）。不要编造客户案例、价格、融资或未经证实的数据。`,
     engine: "local-browser",
+    tone,
     theme,
   };
 }
@@ -186,6 +312,12 @@ function buildStandaloneHtml(content) {
         )}</p></div>`
     )
     .join("");
+  const plan = buildPlan(content);
+  const planFlow = plan.flow.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+  const planChecks = plan.checks.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+  const planDeliverables = plan.deliverables
+    .map((item) => `<span>${escapeHtml(item)}</span>`)
+    .join("");
   const accent = content.theme === "orange" ? "#d65d20" : content.theme === "mono" ? "#20242b" : "#155eef";
   const soft = content.theme === "orange" ? "#fff0e8" : content.theme === "mono" ? "#eef0f3" : "#e9f0ff";
 
@@ -205,15 +337,32 @@ h1{max-width:760px;margin:28px 0 16px;color:${accent};font-size:54px;line-height
 .feature h3{margin:0 0 8px;color:${accent};font-size:16px}.feature p{margin:0;color:#647184;font-size:14px}
 .cta{display:inline-block;margin-top:30px;padding:10px 16px;background:${accent};color:#fff;border-radius:5px;text-decoration:none;font-weight:700}
 .faq{margin-top:18px;padding-top:14px;border-top:1px solid #dbe2eb}.faq strong{display:block;color:#29384b}.faq p{margin:4px 0 0;color:#68778a}
+.plan{margin-top:44px;padding-top:24px;border-top:2px solid ${accent}}
+.plan h2{margin-bottom:8px;color:${accent};font-size:24px}.plan p{color:#536274}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px}
+.plan-grid h3{margin:0 0 8px;font-size:15px}.plan-grid ul{margin:0;padding-left:18px;color:#647184}
+.plan-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.plan-tags span{padding:5px 8px;background:${soft};color:${accent};border-radius:4px;font-size:12px;font-weight:600}
 @media(max-width:720px){main{padding:36px 20px}.grid{grid-template-columns:1fr}h1{font-size:40px}}
+@media(max-width:720px){.plan-grid{grid-template-columns:1fr}}
 </style></head><body><main>
 <div class="eyebrow">${escapeHtml(content.eyebrow)}</div>
 <h1>${escapeHtml(content.headline)}</h1>
 <p class="sub">${escapeHtml(content.subheadline)}</p>
 <div class="tags">${tags}</div>
 <div class="grid">${features}</div>
-<a class="cta" href="#">${escapeHtml(content.cta)}</a>
+<a class="cta" href="#plan">${escapeHtml(content.cta)}</a>
 <section>${faqs}</section>
+<section id="plan" class="plan">
+<div class="eyebrow">DELIVERY BRIEF</div>
+<h2>${escapeHtml(plan.positioning)}</h2>
+<p>${escapeHtml(plan.summary)}</p>
+<div class="plan-tags">${planDeliverables}</div>
+<div class="plan-grid">
+<section><h3>用户路径</h3><ul>${planFlow}</ul></section>
+<section><h3>验收标准</h3><ul>${planChecks}</ul></section>
+<section><h3>交付说明</h3><p>${escapeHtml(plan.status)}。页面可直接作为演示、评审或进一步接入真实模型的起点。</p></section>
+</div>
+</section>
 </main></body></html>`;
 }
 
@@ -238,6 +387,38 @@ downloadButton.addEventListener("click", () => {
   anchor.click();
   URL.revokeObjectURL(url);
   setMessage("独立 HTML 已下载。");
+});
+
+previewCta.addEventListener("click", openPlan);
+planButton.addEventListener("click", openPlan);
+planCloseButton.addEventListener("click", closePlan);
+
+planDialog.addEventListener("click", (event) => {
+  if (event.target === planDialog) closePlan();
+});
+
+planCopyButton.addEventListener("click", async () => {
+  if (!currentContent || !currentPlan) return;
+  try {
+    await navigator.clipboard.writeText(buildPlanMarkdown(currentContent, currentPlan));
+    setMessage("产品方案已复制。");
+  } catch {
+    setMessage("浏览器不允许自动复制，请从 JSON 区域手动选择内容。", true);
+  }
+});
+
+planDownloadButton.addEventListener("click", () => {
+  if (!currentContent || !currentPlan) return;
+  const blob = new Blob([buildPlanMarkdown(currentContent, currentPlan)], {
+    type: "text/markdown;charset=utf-8",
+  });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "launchcraft-product-plan.md";
+  anchor.click();
+  URL.revokeObjectURL(url);
+  setMessage("产品方案 Markdown 已下载。");
 });
 
 document.querySelectorAll(".idea-chip").forEach((button) => {

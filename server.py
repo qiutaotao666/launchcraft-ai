@@ -113,6 +113,7 @@ def generate_content(payload: dict) -> dict:
         ],
         "prompt": build_prompt(product, audience, tone),
         "engine": "local-template",
+        "tone": tone,
         "theme": theme,
     }
 

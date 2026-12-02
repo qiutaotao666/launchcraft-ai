@@ -106,6 +106,7 @@
             <h2 id="preview-title">实时页面预览</h2>
           </div>
           <div class="toolbar-actions">
+            <button id="plan-button" class="ghost-button" type="button">产品方案</button>
             <button id="copy-button" class="ghost-button" type="button">复制 JSON</button>
             <button id="download-button" class="ghost-button" type="button">下载 HTML</button>
           </div>
@@ -124,7 +125,7 @@
           <div id="preview-features" class="feature-grid"></div>
           <div class="preview-cta-row">
             <button id="preview-cta" class="preview-cta" type="button">查看产品方案</button>
-            <span>演示按钮 / 可替换为真实转化入口</span>
+            <span>打开目标用户、用户路径、验收标准与交付物</span>
           </div>
           <details class="preview-faq">
             <summary>常见问题</summary>
@@ -133,5 +134,56 @@
         </article>
       </section>
     </main>
+
+    <dialog id="plan-dialog" class="plan-dialog" aria-labelledby="plan-title">
+      <div class="plan-dialog-head">
+        <div>
+          <div class="section-label">DELIVERY BRIEF</div>
+          <h2 id="plan-title">产品方案</h2>
+        </div>
+        <button id="plan-close" class="plan-close" type="button" aria-label="关闭产品方案">×</button>
+      </div>
+      <div id="plan-content" class="plan-content">
+        <section class="plan-hero">
+          <h3 id="plan-headline">等待生成产品方案</h3>
+          <p id="plan-summary"></p>
+          <div id="plan-status" class="plan-status"></div>
+        </section>
+        <div class="plan-grid">
+          <section class="plan-fact">
+            <span>产品名称</span>
+            <strong id="plan-product"></strong>
+          </section>
+          <section class="plan-fact">
+            <span>目标用户</span>
+            <strong id="plan-audience"></strong>
+          </section>
+          <section class="plan-fact">
+            <span>表达语气</span>
+            <strong id="plan-tone"></strong>
+          </section>
+          <section class="plan-fact">
+            <span>页面主题</span>
+            <strong id="plan-theme"></strong>
+          </section>
+        </div>
+        <section class="plan-section">
+          <h3>用户路径</h3>
+          <ol id="plan-flow"></ol>
+        </section>
+        <section class="plan-section">
+          <h3>验收标准</h3>
+          <ul id="plan-checks"></ul>
+        </section>
+        <section class="plan-section">
+          <h3>交付物</h3>
+          <div id="plan-deliverables" class="plan-deliverables"></div>
+        </section>
+      </div>
+      <div class="plan-actions">
+        <button id="plan-copy" class="ghost-button" type="button">复制方案</button>
+        <button id="plan-download" class="primary-button compact" type="button">下载 Markdown</button>
+      </div>
+    </dialog>
   </body>
 </html>
