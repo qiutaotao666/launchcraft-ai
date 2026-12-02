@@ -54,6 +54,13 @@
             <button id="clear-wire-button" class="sim-action" type="button">清空接线</button>
           </div>
         </div>
+        <div class="wire-legend" aria-label="接线图例">
+          <span><i class="wire-swatch power"></i>电源</span>
+          <span><i class="wire-swatch ground"></i>地线</span>
+          <span><i class="wire-swatch signal"></i>传感器信号</span>
+          <span><i class="wire-swatch control"></i>控制信号</span>
+          <strong>悬停模块可高亮对应信号路径</strong>
+        </div>
 
         <div class="simulator-stage" id="simulator-stage">
           <svg id="wire-layer" class="wire-layer" aria-hidden="true"></svg>
@@ -79,7 +86,7 @@
           </div>
 
           <div class="module-column">
-            <article class="module-card temperature-module">
+            <article class="module-card temperature-module" data-module="temp" tabindex="0">
               <div class="module-top">
                 <div>
                   <strong>温度传感器</strong>
@@ -95,7 +102,7 @@
               <div class="module-value">26.4 <small>℃</small></div>
             </article>
 
-            <article class="module-card light-module">
+            <article class="module-card light-module" data-module="light" tabindex="0">
               <div class="module-top">
                 <div>
                   <strong>光照传感器</strong>
@@ -111,7 +118,7 @@
               <div class="module-value">418 <small>lux</small></div>
             </article>
 
-            <article class="module-card led-module">
+            <article class="module-card led-module" data-module="led" tabindex="0">
               <div class="module-top">
                 <div>
                   <strong>可调 LED</strong>

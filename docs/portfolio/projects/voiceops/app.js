@@ -35,6 +35,7 @@ const virtualLed = document.querySelector("#virtual-led");
 
 let wires = [];
 let selectedEndpoint = null;
+let activeModule = null;
 
 const requiredWires = [
   ["3V3", "temp-vcc"],
@@ -197,6 +198,34 @@ function endpointElement(id) {
   return document.querySelector(`[data-pin="${id}"], [data-port="${id}"]`);
 }
 
+function wireKind(first, second) {
+  const boardPin = [first, second].find((id) =>
+    ["3V3", "GND", "PA0", "PA1", "PB8", "PE6"].includes(id)
+  );
+  if (boardPin === "3V3") return "power";
+  if (boardPin === "GND") return "ground";
+  if (boardPin === "PA0" || boardPin === "PA1") return "signal";
+  return "control";
+}
+
+function moduleForEndpoint(id) {
+  if (id.startsWith("temp")) return "temp";
+  if (id.startsWith("light")) return "light";
+  if (id.startsWith("led")) return "led";
+  return "";
+}
+
+function setActiveModule(moduleName) {
+  activeModule = moduleName || null;
+  simulatorStage.classList.toggle("has-active-wire", Boolean(activeModule));
+  document.querySelectorAll(".module-card").forEach((card) => {
+    card.classList.toggle("active", card.dataset.module === activeModule);
+  });
+  document.querySelectorAll(".wire-group").forEach((group) => {
+    group.classList.toggle("active", group.dataset.module === activeModule);
+  });
+}
+
 function drawWires() {
   if (!simulatorStage || !wireLayer) return;
   const stageRect = simulatorStage.getBoundingClientRect();
@@ -204,20 +233,71 @@ function drawWires() {
   wireLayer.setAttribute("preserveAspectRatio", "none");
   wireLayer.replaceChildren();
 
+  const pinCounts = new Map();
+  const portCounts = new Map();
   for (const [first, second] of wires) {
     const a = endpointElement(first);
     const b = endpointElement(second);
     if (!a || !b) continue;
-    const start = endpointCenter(a);
-    const end = endpointCenter(b);
+    const pin = a.hasAttribute("data-pin") ? first : second;
+    const port = a.hasAttribute("data-port") ? first : second;
+    pinCounts.set(pin, (pinCounts.get(pin) || 0) + 1);
+    portCounts.set(port, (portCounts.get(port) || 0) + 1);
+  }
+
+  const pinSeen = new Map();
+  const portSeen = new Map();
+  for (const [first, second] of wires) {
+    const a = endpointElement(first);
+    const b = endpointElement(second);
+    if (!a || !b) continue;
+    const pinId = a.hasAttribute("data-pin") ? first : second;
+    const portId = a.hasAttribute("data-port") ? first : second;
+    const pinElement = a.hasAttribute("data-pin") ? a : b;
+    const portElement = a.hasAttribute("data-port") ? a : b;
+    const pinIndex = pinSeen.get(pinId) || 0;
+    const portIndex = portSeen.get(portId) || 0;
+    pinSeen.set(pinId, pinIndex + 1);
+    portSeen.set(portId, portIndex + 1);
+
+    const pinSpread = (pinIndex - (pinCounts.get(pinId) - 1) / 2) * 7;
+    const portSpread = (portIndex - (portCounts.get(portId) - 1) / 2) * 5;
+    const start = endpointCenter(pinElement);
+    const end = endpointCenter(portElement);
+    start.y += pinSpread;
+    end.y += portSpread;
     const bend = Math.max(34, Math.abs(end.x - start.x) * 0.35);
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("class", "wire-path");
-    path.setAttribute(
+    const moduleName = moduleForEndpoint(portId);
+    const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    group.setAttribute(
+      "class",
+      `wire-group ${wireKind(pinId, portId)}${moduleName === activeModule ? " active" : ""}`
+    );
+    group.setAttribute("data-module", moduleName);
+
+    const base = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    base.setAttribute("class", "wire-path-base");
+    base.setAttribute(
       "d",
       `M ${start.x} ${start.y} C ${start.x + bend} ${start.y}, ${end.x - bend} ${end.y}, ${end.x} ${end.y}`
     );
-    wireLayer.append(path);
+    const flow = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    flow.setAttribute("class", "wire-path-flow");
+    flow.setAttribute("d", base.getAttribute("d"));
+
+    const startTerminal = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    startTerminal.setAttribute("class", "wire-terminal");
+    startTerminal.setAttribute("cx", start.x);
+    startTerminal.setAttribute("cy", start.y);
+    startTerminal.setAttribute("r", "4");
+    const endTerminal = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    endTerminal.setAttribute("class", "wire-terminal");
+    endTerminal.setAttribute("cx", end.x);
+    endTerminal.setAttribute("cy", end.y);
+    endTerminal.setAttribute("r", "4");
+
+    group.append(base, flow, startTerminal, endTerminal);
+    wireLayer.append(group);
   }
 }
 
@@ -248,11 +328,27 @@ function updateConnectionBadges() {
     lightPartial
   );
   update("led-connection", hasWire("PB8", "led-plus") && hasWire("GND", "led-gnd"), ledPartial);
+
+  document.querySelectorAll("[data-pin]").forEach((pin) => {
+    const id = pin.dataset.pin;
+    pin.classList.toggle(
+      "connected",
+      wires.some(([a, b]) => a === id || b === id)
+    );
+  });
+  document.querySelectorAll("[data-port]").forEach((port) => {
+    const id = port.dataset.port;
+    port.classList.toggle(
+      "connected",
+      wires.some(([a, b]) => a === id || b === id)
+    );
+  });
 }
 
 function redrawSimulator() {
   drawWires();
   updateConnectionBadges();
+  if (activeModule) setActiveModule(activeModule);
 }
 
 function autoWire() {
@@ -414,6 +510,13 @@ autoWireButton.addEventListener("click", autoWire);
 clearWireButton.addEventListener("click", clearWires);
 document.querySelectorAll("[data-pin], [data-port]").forEach((element) => {
   element.addEventListener("click", handleEndpointClick);
+});
+document.querySelectorAll(".module-card[data-module]").forEach((card) => {
+  const moduleName = card.dataset.module;
+  card.addEventListener("pointerenter", () => setActiveModule(moduleName));
+  card.addEventListener("pointerleave", () => setActiveModule(null));
+  card.addEventListener("focusin", () => setActiveModule(moduleName));
+  card.addEventListener("focusout", () => setActiveModule(null));
 });
 window.addEventListener("resize", drawWires);
 if (window.ResizeObserver) {
